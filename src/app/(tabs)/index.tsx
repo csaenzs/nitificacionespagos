@@ -103,13 +103,22 @@ export default function Inicio() {
           tono={estado.colaPendiente === 0 ? 'ok' : 'aviso'}
           texto={estado.colaPendiente === 0 ? 'Todo enviado' : `${estado.colaPendiente} en cola`}
           detalle={`Última secuencia: #${estado.ultimaSecuencia}`}
-          ultima
+          ultima={!estado.smsDescartados}
           derecha={
             estado.colaPendiente > 0 ? (
               <Boton texto="Reintentar" variante="secundario" alPulsar={() => modulo.reintentarPendientes()} />
             ) : undefined
           }
         />
+        {estado.smsDescartados ? (
+          <Fila
+            icono="shield_lock"
+            tono="ok"
+            texto={`${estado.smsDescartados} SMS personales filtrados`}
+            detalle={`No salieron del teléfono. Últimos remitentes: ${(estado.remitentesDescartados ?? []).slice(0, 5).join(', ') || '—'}. Si alguno es de un banco, agrégalo en Apps → Mensajes → Reglas.`}
+            ultima
+          />
+        ) : null}
       </Tarjeta>
 
       {/* Últimos movimientos */}

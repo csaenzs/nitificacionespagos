@@ -41,6 +41,8 @@ export type ResultadoClasificacion = {
   motivo: string;
   /** Medio del remitente autorizado ("85540=bancolombia"); si es null, se usa el de la regla. */
   medio: string | null;
+  /** SMS de un remitente no autorizado (personal): el teléfono no lo envía ni lo guarda. */
+  descartar?: boolean;
 };
 
 /** "85540=bancolombia" → { clave: "85540", medio: "bancolombia" }. */
@@ -140,6 +142,7 @@ export function clasificar(
         pagador: null,
         medio: null,
         motivo: `remitente "${quien}" no está autorizado`,
+        descartar: true,
       };
     }
     return { ...clasificarTexto(original, regla), medio: autorizado.medio };

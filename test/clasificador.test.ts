@@ -54,7 +54,19 @@ test('SMS: solo cuentan los remitentes autorizados', () => {
     const r = clasificar(texto, sms, falso);
     assert.equal(r.clasificacion, 'otro', `remitente ${falso}`);
     assert.equal(r.monto, null);
+    assert.equal(r.descartar, true, 'un SMS personal no debe salir del teléfono');
   }
+  assert.notEqual(real.descartar, true);
+});
+
+test('SMS de banco autorizado que no es pago se envía (no se descarta)', () => {
+  const sms = REGLAS_PREDETERMINADAS.find((r) => r.paquete === 'com.google.android.apps.messaging')!;
+  const r = clasificar('Bancolombia: tu clave dinamica es 123456', sms, '85540');
+  assert.notEqual(r.descartar, true);
+});
+
+test('apps sin lista de remitentes nunca descartan', () => {
+  assert.notEqual(clasificar('Hola, ¿cómo vas?', nequi, 'mamá').descartar, true);
 });
 
 test('SMS: número autorizado sin medio usa el de la regla', () => {

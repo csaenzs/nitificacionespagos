@@ -221,6 +221,22 @@ internal object Almacen {
       .commit()
   }
 
+  /**
+   * Del SMS descartado solo queda, en el teléfono, un contador y el número del
+   * remitente (los últimos 10, sin repetir), nunca el texto. Sirve para notar
+   * si un banco empezó a escribir desde un número que falta en la lista.
+   */
+  @Synchronized
+  fun contarDescartado(ctx: Context, remitente: String) {
+    val p = prefs(ctx)
+    val previos = p.getString("remitentesDescartados", "").orEmpty().split("\n").filter { it.isNotBlank() }
+    val lista = (listOf(remitente.trim().take(40)) + previos.filter { it != remitente.trim() }).filter { it.isNotBlank() }.take(10)
+    p.edit()
+      .putLong("smsDescartados", p.getLong("smsDescartados", 0L) + 1)
+      .putString("remitentesDescartados", lista.joinToString("\n"))
+      .commit()
+  }
+
   @Synchronized
   fun estado(ctx: Context): Map<String, Any?> {
     val p = prefs(ctx)
@@ -232,6 +248,8 @@ internal object Almacen {
       "ultimoLatido" to p.getLong("ultimoLatido", 0L).toDouble(),
       "ultimoLatidoOk" to p.getBoolean("ultimoLatidoOk", false),
       "ultimoLatidoDetalle" to p.getString("ultimoLatidoDetalle", null),
+      "smsDescartados" to p.getLong("smsDescartados", 0L).toDouble(),
+      "remitentesDescartados" to p.getString("remitentesDescartados", "").orEmpty().split("\n").filter { it.isNotBlank() },
     )
   }
 

@@ -43,6 +43,8 @@ internal data class ResultadoClasificacion(
   val motivo: String,
   /** Medio del remitente autorizado; null = el de la regla. */
   val medio: String? = null,
+  /** SMS de un remitente no autorizado (personal): no sale del teléfono. */
+  val descartar: Boolean = false,
 )
 
 internal object Clasificador {
@@ -131,7 +133,7 @@ internal object Clasificador {
       val quien = (remitente ?: original.substringBefore('\n')).trim()
       val clave = palabras(quien).joinToString("")
       val autorizado = permitidos.firstOrNull { it.first == clave }
-        ?: return ResultadoClasificacion("otro", null, extraerMontos(original), null, "remitente \"$quien\" no está autorizado")
+        ?: return ResultadoClasificacion("otro", null, extraerMontos(original), null, "remitente \"$quien\" no está autorizado", descartar = true)
       return clasificarTexto(original, regla).copy(medio = autorizado.second)
     }
     return clasificarTexto(original, regla)

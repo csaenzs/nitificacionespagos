@@ -52,6 +52,10 @@ export type EstadoServicio = {
   ultimoLatido: number;
   ultimoLatidoOk: boolean;
   ultimoLatidoDetalle: string | null;
+  /** SMS personales (remitente no autorizado) que el teléfono descartó sin enviar. */
+  smsDescartados: number;
+  /** Números de los últimos remitentes descartados (sin el texto), el más reciente primero. */
+  remitentesDescartados: string[];
 };
 
 export type ResultadoPrueba = { ok: boolean; estado: number; error: string | null };

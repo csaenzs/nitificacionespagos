@@ -126,6 +126,15 @@ class EscuchaNotificacionesService : NotificationListenerService() {
     val regla = cfg.reglas[paquete]
     val c = Clasificador.clasificar(contenido, regla, titulo)
 
+    // Excepción: SMS de remitentes que no son bancos autorizados (mensajes
+    // personales, códigos, publicidad). No salen del teléfono ni se guardan en
+    // el historial, y no consumen número de secuencia (no dejan huecos).
+    if (c.descartar) {
+      Almacen.contarDescartado(this, titulo)
+      ReenviadorModule.emitir("estado")
+      return
+    }
+
     // Id determinístico: la misma notificación da siempre el mismo id, aunque
     // se re-publique, se relea de la bandeja o se reinstale la app. El
     // servidor deduplica con él. Un pago nuevo trae otro "when" y otro id.

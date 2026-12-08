@@ -110,8 +110,10 @@ línea, con el medio después de `=`:
 
 El remitente es el título de la notificación, que en un SMS es el número que lo envía. Si
 la lista tiene números, un SMS de cualquier otro remitente queda como `otro` y nunca
-confirma un pago. Eso incluye un contacto guardado como "Bancolombia". Igual queda en el
-historial con su número, por si es de un banco que falta en la lista. El medio del
+confirma un pago. Eso incluye un contacto guardado como "Bancolombia". Esos SMS **no se
+envían al webhook ni se guardan**: en el teléfono solo queda el contador y el número de los
+últimos 10 remitentes descartados (Inicio → *SMS personales filtrados*), por si un banco
+empieza a escribir desde un número que falta en la lista. El medio del
 remitente (`bancolombia`) reemplaza al de la regla (`sms`) en el webhook.
 
 ### Formatos reales probados (diciembre 2026)
@@ -199,15 +201,18 @@ Lo que **no** se envía:
 - Notificaciones de apps que no activaste.
 - Los resúmenes de grupo ("3 movimientos nuevos"), porque repiten lo que ya trajeron las notificaciones individuales.
 - Nada mientras **Reenvío activo** esté apagado.
+- SMS de remitentes que no están en la lista de autorizados de la regla (ver abajo).
 
 De las apps activadas se envía **todo**, ya clasificado, no solo los pagos. Así
 el servidor ve la secuencia completa, y si un banco cambia el texto, el pago
 queda en revisión en lugar de perderse en el teléfono. Lo que decide si algo es
 un pago es el campo `clasificacion`.
 
-> **Privacidad con SMS:** al activar *Mensajes (SMS)* también llegan tus SMS
-> personales, con `clasificacion: "otro"` y el motivo `remitente "X" no está
-> autorizado`. Tu servidor debe descartarlos sin guardarlos.
+> **Privacidad con SMS:** de la app de Mensajes solo salen los SMS de los
+> **remitentes autorizados** (85540, 85954, 87188…). Tus SMS personales, códigos
+> y publicidad de otros números se descartan **en el teléfono**: no se envían,
+> no se guardan en el historial y no consumen número de `secuencia`. La app
+> solo guarda cuántos descartó y el número de los últimos remitentes, nunca el texto.
 
 ### `notificacion`
 
@@ -263,7 +268,7 @@ un pago es el campo `clasificacion`.
   "id": "uuid", "tipo": "latido", "dispositivo": "caja-1", "instalacion": "5b1d…uuid",
   "ultimaSecuencia": 42, "colaPendiente": 0, "escuchaConectada": true, "reenvioActivo": true,
   "paquetes": ["com.nequi.MobileApp", "com.google.android.apps.messaging"],
-  "bateria": 87, "cargando": true, "version": "1.3.1",
+  "bateria": 87, "cargando": true, "version": "1.3.2",
   "enviadoEn": "2026-12-08T15:05:00.000Z"
 }
 ```
@@ -298,7 +303,7 @@ Respóndela con 2xx y no hagas nada más.
 | `X-Reenvia-Id` | El mismo `id` del cuerpo |
 | `X-Reenvia-Marca` | Segundos Unix en que se firmó (cambia en cada reintento) |
 | `X-Reenvia-Firma` | `sha256=` + hex de `HMAC_SHA256(secreto, marca + "." + cuerpo)` |
-| `User-Agent` | `ReenviaPagos/1.3.1` |
+| `User-Agent` | `ReenviaPagos/1.3.2` |
 
 Para verificar la firma:
 1. Usa el **cuerpo crudo** tal como llegó, no `JSON.stringify` del objeto ya parseado: cualquier diferencia de espacios rompe la firma.
@@ -328,7 +333,6 @@ guardado, ese aviso no vuelve.
 6. Confirmar un pago solo si **todo** se cumple:
    - `clasificacion === "ingreso"` y `monto` no es `null`;
    - `paquete` está en tu lista blanca (`com.nequi.MobileApp`, `com.bancolombia…`, la app de SMS…);
-   - en SMS, `medio` no es `null` (el remitente estaba autorizado);
    - el monto coincide con una intención de pago pendiente (ver *monto único* arriba).
 
    `dudosa` y `egreso` van a revisión manual. Nunca se confirman solos.

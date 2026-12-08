@@ -26,7 +26,7 @@ internal data class Respuesta(val ok: Boolean, val estado: Int, val error: Strin
 internal object Enviador {
   private const val ESPERA_MAXIMA_MS = 15L * 60 * 1000
   private const val CADA_LATIDO_MIN = 5L
-  const val VERSION = "1.3.1"
+  const val VERSION = "1.3.2"
 
   private val hilo = Executors.newSingleThreadScheduledExecutor()
   private var siguiente: ScheduledFuture<*>? = null
