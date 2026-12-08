@@ -1,0 +1,5 @@
+# Expo / React Native necesitan un node_modules PLANO (igual que InterGool).
+# Con el modo aislado de pnpm, en Windows los enlaces de carpeta hacen que
+# ninja falle al compilar C++ ("build.ninja still dirty after 100 tries") y
+# que el autolinking o Metro no encuentren paquetes. NO quitar.
+nodeLinker: hoisted

@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "Reenvía Pagos",
+    "slug": "reenvia-pagos",
+    "version": "1.3.1",
+    "orientation": "portrait",
+    "scheme": "reenviapagos",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#070B08",
+    "android": {
+      "package": "com.playzone.reenviapagos",
+      "versionCode": 4,
+      "predictiveBackGestureEnabled": false,
+      "adaptiveIcon": {
+        "backgroundColor": "#070B08"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}

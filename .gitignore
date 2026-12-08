@@ -1,0 +1,20 @@
+node_modules/
+.expo/
+dist/
+/android/
+/ios/
+*.apk
+*.aab
+expo-env.d.ts
+
+# Secretos y llaves de firma
+.env
+.env.*
+*.keystore
+*.jks
+*.p12
+
+# Salidas de compilación de módulos nativos
+build/
+.cxx/
+.gradle/
